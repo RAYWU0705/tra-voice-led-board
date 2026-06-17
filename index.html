@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>TRA Voice LED Board v6.3.4</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <div class="eyebrow">TRA OFFLINE DEPARTURE SYSTEM</div>
+      <h1><span id="stationTitle">板橋</span>站 LED 發車資訊</h1>
+    </div>
+    <div class="clockBox">
+      <div id="dateText"></div>
+      <div id="clockText">--:--:--</div>
+      <div id="modeText">目前時間模式</div>
+    </div>
+  </header>
+
+  <main>
+    <section class="metal-frame">
+      <article class="sign">
+        <header><span id="southTitle">南下列車資訊</span><small id="southSubtitle">Southbound</small></header>
+        <div class="labels"><span data-i18n="trainNo">車次</span><span data-i18n="trainType">車種</span><span data-i18n="departure">開車</span><span data-i18n="destination">終點</span><span data-i18n="platform">月台</span><span data-i18n="status">狀態</span></div>
+        <div id="southRows" class="rows"></div>
+        <div id="southTicker" class="ticker"><span id="southTickerText" class="tickerText">載入下一班列車中……</span></div>
+      </article>
+      <article class="sign">
+        <header><span id="northTitle">北上列車資訊</span><small id="northSubtitle">Northbound</small></header>
+        <div class="labels"><span data-i18n="trainNo">車次</span><span data-i18n="trainType">車種</span><span data-i18n="departure">開車</span><span data-i18n="destination">終點</span><span data-i18n="platform">月台</span><span data-i18n="status">狀態</span></div>
+        <div id="northRows" class="rows"></div>
+        <div id="northTicker" class="ticker"><span id="northTickerText" class="tickerText">載入下一班列車中……</span></div>
+      </article>
+    </section>
+
+    <section class="quickbar panel">
+      <div class="modeControls">
+        <button id="liveModeBtn" class="primary">使用目前時間</button>
+        <label>模擬時間 <input id="simTime" type="time" value="11:00"></label>
+        <button id="simModeBtn">套用模擬時間</button>
+        <label>時刻表版本
+          <select id="timetableVersion">
+            <option value="auto">依日期自動切換</option>
+            <option value="current">現行時刻表</option>
+            <option value="future">2026/07/01 改點版</option>
+          </select>
+        </label>
+        <span id="versionBadge" class="versionBadge">載入中</span>
+        <label>面板語言
+          <select id="displayLanguage">
+            <option value="zh">中文</option>
+            <option value="en">English</option>
+            <option value="ja">日本語</option>
+            <option value="ko">한국어</option>
+            <option value="auto">自動輪播</option>
+          </select>
+        </label>
+        <label>切換速度
+          <select id="languageInterval">
+            <option value="2">2 秒</option>
+            <option value="3">3 秒</option>
+            <option value="5" selected>5 秒</option>
+            <option value="8">8 秒</option>
+            <option value="10">10 秒</option>
+          </select>
+        </label>
+        <span id="languageBadge" class="versionBadge">中文</span>
+        <label>顯示
+          <select id="filterType">
+            <option value="all">全部列車</option>
+            <option value="reserved">對號列車</option>
+            <option value="local">非對號列車</option>
+          </select>
+        </label>
+      </div>
+      <div class="voiceActions">
+        <button id="enableVoiceBtn" class="voice">🔊 啟用語音</button>
+        <button id="announceSouthBtn">播報南下下一班</button>
+        <button id="announceNorthBtn">播報北上下一班</button>
+        <button id="stopVoiceBtn">停止播報</button>
+        <button id="fullscreenBtn">全螢幕</button>
+      </div>
+    </section>
+
+    <section class="dashboard">
+      <article class="panel">
+        <h2>自動廣播</h2>
+        <div class="grid2">
+          <label class="switchRow"><input id="autoVoice" type="checkbox"> 啟用自動播報</label>
+          <label>發車前
+            <select id="leadMinutes">
+              <option value="1">1 分鐘</option>
+              <option value="3">3 分鐘</option>
+              <option value="5" selected>5 分鐘</option>
+              <option value="10">10 分鐘</option>
+            </select>
+          </label>
+          <label class="switchRow"><input id="voiceZh" type="checkbox" checked> 中文</label>
+          <label class="switchRow"><input id="voiceEn" type="checkbox" checked> 英文</label>
+          <label>中文語音
+            <select id="voiceZhSelect"><option value="">自動選擇</option></select>
+          </label>
+          <label>英文語音
+            <select id="voiceEnSelect"><option value="">自動選擇</option></select>
+          </label>
+          <label>語速 <input id="voiceRate" type="range" min="0.6" max="1.4" step="0.05" value="0.9"><output id="rateOut">0.90</output></label>
+          <label>音調 <input id="voicePitch" type="range" min="0.5" max="1.8" step="0.05" value="1"><output id="pitchOut">1.00</output></label>
+          <label>音量 <input id="voiceVolume" type="range" min="0" max="1" step="0.05" value="1"><output id="volumeOut">1.00</output></label>
+          <div class="voiceTestRow">
+            <button id="testZhBtn" type="button">試聽中文</button>
+            <button id="testEnBtn" type="button">Test English</button>
+            <button id="refreshVoicesBtn" type="button">重新讀取語音</button>
+          </div>
+        </div>
+        <p class="hint">瀏覽器第一次使用語音時，請先按「啟用語音」。自動播報同一班列車只會播放一次。</p>
+      </article>
+
+      <article class="panel">
+        <h2>月台預設值</h2>
+        <div class="grid2">
+          <label>南下月台 <input id="southPlatform" value="1"></label>
+          <label>南下側線
+            <select id="southSide"><option>A</option><option>B</option><option value="">不播報側線</option></select>
+          </label>
+          <label>北上月台 <input id="northPlatform" value="2"></label>
+          <label>北上側線
+            <select id="northSide"><option>A</option><option selected>B</option><option value="">不播報側線</option></select>
+          </label>
+        </div>
+        <p class="hint">個別車次可在「列車資料調整」中覆寫月台與側線。</p>
+      </article>
+
+      <article class="panel wide">
+        <h2>廣播模板</h2>
+        <label>中文模板
+          <textarea id="zhTemplate" rows="4"></textarea>
+        </label>
+        <label>英文模板
+          <textarea id="enTemplate" rows="4"></textarea>
+        </label>
+        <div class="tokenHelp">
+          可用變數：<code>{platform}</code> <code>{side}</code> <code>{time}</code>
+          <code>{destination}</code> <code>{destinationEn}</code>
+          <code>{trainNo}</code> <code>{trainNoSpoken}</code>
+          <code>{trainType}</code> <code>{trainTypeEn}</code>
+        </div>
+      </article>
+
+      <article class="panel">
+        <h2>LED 外觀</h2>
+        <div class="grid2">
+          <label>字體大小 <input id="fontScale" type="range" min="0.8" max="1.35" step="0.05" value="1"><output id="fontOut">1.00</output></label>
+          <label>亮度 <input id="brightness" type="range" min="0.45" max="1.35" step="0.05" value="1"><output id="brightOut">1.00</output></label>
+          <label>顯示班數
+            <select id="rowCount"><option>3</option><option selected>4</option><option>5</option></select>
+          </label>
+          <label class="switchRow"><input id="compactMode" type="checkbox"> 緊湊模式</label>
+        </div>
+      </article>
+
+      <article class="panel">
+        <h2>跑馬燈</h2>
+        <label>顯示內容
+          <select id="tickerMode">
+            <option value="next">各方向下一班列車</option>
+            <option value="custom">自訂公告</option>
+          </select>
+        </label>
+        <label>南下自訂公告 <input id="southNotice"></label>
+        <label>北上自訂公告 <input id="northNotice"></label>
+        <label>跑馬燈速度
+          <select id="tickerSpeed">
+            <option value="45">慢（45 px/s）</option>
+            <option value="65" selected>正常（65 px/s）</option>
+            <option value="85">快（85 px/s）</option>
+            <option value="110">很快（110 px/s）</option>
+          </select>
+        </label>
+        <label>每輪結束停留
+          <select id="tickerPause">
+            <option value="1">1 秒</option>
+            <option value="2" selected>2 秒</option>
+            <option value="3">3 秒</option>
+            <option value="5">5 秒</option>
+          </select>
+        </label>
+      </article>
+
+      <article class="panel wide">
+        <div class="titleRow">
+          <h2>列車資料調整</h2>
+          <div>
+            <button id="addTrainBtn">新增臨時列車</button>
+            <button id="clearOverridesBtn">清除所有調整</button>
+          </div>
+        </div>
+        <div class="tableWrap">
+          <table>
+            <thead><tr><th>方向</th><th>時間</th><th>車次</th><th>車種</th><th>終點</th><th>月台</th><th>側</th><th>操作</th></tr></thead>
+            <tbody id="editTable"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="panel wide">
+        <div class="titleRow">
+          <h2>設定管理</h2>
+          <div>
+            <button id="exportBtn">匯出設定</button>
+            <label class="fileBtn">匯入設定<input id="importInput" type="file" accept=".json"></label>
+            <button id="resetBtn" class="danger">恢復預設值</button>
+          </div>
+        </div>
+        <p class="hint">所有設定會儲存在此瀏覽器的 localStorage。匯出後可備份或移到其他電腦。</p>
+      </article>
+    </section>
+  </main>
+
+  <dialog id="trainDialog">
+    <form method="dialog" id="trainForm">
+      <h2 id="dialogTitle">調整列車</h2>
+      <input id="editKey" type="hidden">
+      <div class="grid2">
+        <label>方向<select id="editDirection"><option>南下</option><option>北上</option></select></label>
+        <label>時間<input id="editTime" type="time" required></label>
+        <label>車次<input id="editNo" required></label>
+        <label>車種<input id="editType" required></label>
+        <label>終點<input id="editDest" required></label>
+        <label>英文終點<input id="editDestEn"></label>
+        <label>月台<input id="editPlatform"></label>
+        <label>側線<select id="editSide"><option value="">無</option><option>A</option><option>B</option></select></label>
+      </div>
+      <div class="dialogActions">
+        <button value="cancel">取消</button>
+        <button id="saveTrainBtn" value="default" class="primary">儲存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
